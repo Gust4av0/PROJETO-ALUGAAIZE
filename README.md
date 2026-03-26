@@ -1,46 +1,116 @@
-# ALUGA AÍ ZÉ  - SISTEMA DE ALUGUÉIS DE CARRO
+# ALUGA AÍ ZÉ - SISTEMA DE ALUGUÉIS DE CARRO
 
-📋 Sobre o Projeto
-Aluga Aí Zé, é um sistema onde permite cadastrar categorias, locadoras e veículos. 
-Em si, possui somente o usuário ADMIN, que pode cadastrar tudo e alugar o veículo, mas futuramente, permite gerenciar uma separação entre ADMIN e CLIENTE, onde o CLIENTE, terá acesso somente a tela de alugar veículos, oque não pode ser desenvolvido no momento. 
+## 📌 Visão Geral
+Aluga Aí Zé é um sistema completo de gerenciamento de aluguel de veículos. A aplicação permite:
+- cadastrar categorias de veículos
+- cadastrar locadoras
+- cadastrar veículos
+- gerenciar usuários
+- realizar login e operações de aluguel (flujo admin atual)
 
-### TELAS DESENVOLVIDAS 
+Perfis suportados (planejado):
+- ADMIN: gera registros de veículos, categorias e locadoras, além de operações de aluguel.
+- CLIENTE: acesso para consultar e alugar veículos (ainda em evolução).
 
-- LOGIN E CADASTRO
-![alt text](./Projeto/frontend/imagesReadme/image.png)
-![alt text](./Projeto/frontend/imagesReadme/image-1.png)
+## 🖥️ Arquitetura
+- `backend/`: API REST em Node.js + Express + TypeScript
+- `frontend/`: SPA com React + TypeScript + Vite
+- `docker-compose.yml`: orquestra backend + frontend + banco de dados
 
-- HOME PADRÃO 
-![alt text](./Projeto/frontend/imagesReadme/image-3.png)
+## 🛠️ Tecnologias
+### Backend
+- Node.js, Express, TypeScript
+- Sequelize, MySQL
+- JWT, bcrypt
+- Jest (testes)
+- dotenv
 
-- MINHA CONTA
-![alt text](./Projeto/frontend/imagesReadme/image-2.png)
-
-- CATEGORIAS E LOCADORAS PADRÕES
-![alt text](./Projeto/frontend/imagesReadme/image-4.png)
-![alt text](./Projeto/frontend/imagesReadme/image-5.png)
-
-- VEÍCULOS 
-![alt text](./Projeto/frontend/imagesReadme/image-6.png)
-
-🛠️ Tecnologias Utilizadas
-
-## Backend
-- Node.js
-- Express
-- TypeScript
-- MySQL com Sequelize
-- JWT para autenticação
-- Bcrypt para criptografia
-- Jest para testes
-- Dotenv para variáveis de ambiente
-
-## Frontend
-- React
+### Frontend
+- React 18
 - TypeScript
 - Vite
-- Context API
 - React Router
 - Axios
-- Lucide React para ícones
-- CSS Modules
+- Context API
+- Lucide React
+- CSS (estilização por página)
+
+## 🚀 Preparar o ambiente
+### 1) Clonar repositório
+```bash
+git clone <url-do-repo>
+cd PROJETO-ALUGAAIZE
+```
+
+### 2) Variáveis de ambiente
+Crie arquivos `.env` em `backend/` com algo similar (ajuste conforme seu banco):
+```
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=senha
+DB_NAME=alugaaize
+DB_PORT=3306
+JWT_SECRET=sua_chave_secreta
+PORT=3000
+```
+
+---
+## 🧩 Rodando localmente (manual)
+### Backend
+```bash
+cd backend
+npm install
+npm run dev
+```
+A API deve subir em `http://localhost:3000` (ou porta configurada). 
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+A app acessível em `http://localhost:5173` ou URL gerada.
+
+---
+## 🐳 Rodando com Docker Compose (recomendado)
+```bash
+docker-compose up --build
+```
+Com isso:
+- backend em `http://localhost:3000` (se mapeado)
+- frontend em `http://localhost:5173`
+- MySQL com dados iniciais (sigas config `docker-compose.yml`)
+
+---
+## 🧪 Testes backend
+```bash
+cd backend
+npm test
+```
+
+## 🔧 Endpoints principais (backend)
+Vejas as rotas em `backend/src/routes/`:
+- `/login` (POST)
+- `/usuarios`
+- `/categorias`
+- `/locadoras`
+- `/veiculos`
+- `/aluguel`
+
+Middleware de autenticação: `backend/src/middleware/authMiddleware.ts`
+
+## 🎯 Fluxo de uso
+1. Cadastro/Login de usuário em `frontend/src/pages/Login.tsx`.
+2. Criar categorias e locadoras.
+3. Cadastrar veículos.
+4. Alugar veículo.
+5. Acompanhar histórico em `Minha Conta`.
+
+## 📝 Notas
+- O projeto já implementa a maior parte das telas: login, cadastro, home, minha conta, categorias, locadoras e veículos.
+- Melhoria futura: separar guias ADMIN/CLIENTE, validação mais robusta, uploads e filtros avançados.
+
+---
+## 📄 Contato
+Se precisar, altere valores de configuração em `backend/src/config/database.ts` e `frontend/src/services/api.ts`.
