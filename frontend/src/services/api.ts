@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:3000", // URL base da API
+  // baseURL: "http://localhost:3000", // URL base da API Local
+  baseURL: "https://projeto-alugaaize.onrender.com", // URL base da API Render
 });
 
 // Interceptor: adiciona o token no header das requisições
