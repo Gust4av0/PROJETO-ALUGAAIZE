@@ -9,7 +9,6 @@ import Categorias from "./pages/Categorias";
 import Cadastro from "./pages/Cadastro";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
-import PrivateRoute from "./components/PrivateRoutes";
 import MinhaConta from "./pages/MinhaConta";
 
 type UserType = {
@@ -17,28 +16,36 @@ type UserType = {
   email: string;
 };
 
+// 🔐 Rota protegida
+function PrivateRoute({ children }: any) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    return <Navigate to="/login" />;
+  }
+
+  return children;
+}
+
 function App() {
   const [user, setUser] = useState<UserType | null>(null);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Verificar se existe um token ao carregar a aplicação
   useEffect(() => {
     const token = localStorage.getItem("token");
     const nomeUsuario = localStorage.getItem("nomeUsuario");
 
     if (token && nomeUsuario) {
-      // Se tiver token e nome de usuário, restaurar o estado do usuário
       setUser({
         nome: nomeUsuario,
-        email: "", // Como não temos o email salvo, deixamos vazio
+        email: "",
       });
     }
 
-    setIsLoading(false); // Marca que terminou de carregar
+    setIsLoading(false);
   }, []);
 
-  // Enquanto está carregando, mostra uma tela de carregamento
   if (isLoading) {
     return (
       <div
@@ -58,86 +65,105 @@ function App() {
 
   return (
     <BrowserRouter>
-      {user ? (
-        <div style={{ display: "flex", height: "100vh" }}>
-          <Sidebar
-            isMinimized={isMinimized}
-            setIsMinimized={setIsMinimized}
-            user={user}
-          />
-          <main className="main-content">
-            <Routes>
-              <Route path="/" element={<Navigate to="/home" />} />
+      <Routes>
+        {/* 🔓 Públicas */}
+        <Route path="/login" element={<Login setUser={setUser} />} />
+        <Route path="/cadastro" element={<Cadastro />} />
+        <Route path="/esqueci-senha" element={<ForgotPassword />} />
 
-              {/* Rotas protegidas com PrivateRoute */}
-              <Route
-                path="/home"
-                element={
-                  <PrivateRoute>
-                    <Home />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/locadoras"
-                element={
-                  <PrivateRoute>
-                    <Locadoras />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/categorias"
-                element={
-                  <PrivateRoute>
-                    <Categorias />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/veiculos"
-                element={
-                  <PrivateRoute>
-                    <Veiculos />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/usuarios"
-                element={
-                  <PrivateRoute>
-                    <Usuarios />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/minha-conta"
-                element={
-                  <PrivateRoute>
-                    <MinhaConta
-                      user={
-                        user || {
-                          nome: localStorage.getItem("nomeUsuario") || "",
-                        }
-                      }
-                      setUser={setUser}
-                    />
-                  </PrivateRoute>
-                }
-              />
-            </Routes>
-          </main>
-        </div>
-      ) : (
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" />} />
-          <Route path="/login" element={<Login setUser={setUser} />} />
-          <Route path="/cadastro" element={<Cadastro />} />
-          <Route path="/esqueci-senha" element={<ForgotPassword />} />
-          <Route path="*" element={<Navigate to="/login" />} />
-        </Routes>
-      )}
+        {/* 🔐 Privadas */}
+        <Route
+          path="/home"
+          element={
+            <PrivateRoute>
+              <Layout user={user} isMinimized={isMinimized} setIsMinimized={setIsMinimized}>
+                <Home />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/locadoras"
+          element={
+            <PrivateRoute>
+              <Layout user={user} isMinimized={isMinimized} setIsMinimized={setIsMinimized}>
+                <Locadoras />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/categorias"
+          element={
+            <PrivateRoute>
+              <Layout user={user} isMinimized={isMinimized} setIsMinimized={setIsMinimized}>
+                <Categorias />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/veiculos"
+          element={
+            <PrivateRoute>
+              <Layout user={user} isMinimized={isMinimized} setIsMinimized={setIsMinimized}>
+                <Veiculos />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/usuarios"
+          element={
+            <PrivateRoute>
+              <Layout user={user} isMinimized={isMinimized} setIsMinimized={setIsMinimized}>
+                <Usuarios />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/minha-conta"
+          element={
+            <PrivateRoute>
+              <Layout user={user} isMinimized={isMinimized} setIsMinimized={setIsMinimized}>
+                <MinhaConta
+                  user={
+                    user || {
+                      nome: localStorage.getItem("nomeUsuario") || "",
+                    }
+                  }
+                  setUser={setUser}
+                />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+
+        {/* 🔁 Redirecionamentos */}
+        <Route path="/" element={<Navigate to="/home" />} />
+        <Route path="*" element={<Navigate to="/home" />} />
+      </Routes>
     </BrowserRouter>
+  );
+}
+
+// 📦 Layout com Sidebar
+function Layout({ children, user, isMinimized, setIsMinimized }: any) {
+  return (
+    <div style={{ display: "flex", height: "100vh" }}>
+      <Sidebar
+        isMinimized={isMinimized}
+        setIsMinimized={setIsMinimized}
+        user={user}
+      />
+      <main className="main-content">{children}</main>
+    </div>
   );
 }
 
