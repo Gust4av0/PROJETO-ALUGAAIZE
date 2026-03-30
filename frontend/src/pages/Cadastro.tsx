@@ -65,7 +65,7 @@ function Cadastro() {
     }
 
     try {
-      const response = await axios.post("http://localhost:3000/usuarios", {
+      const response = await axios.post("https://projeto-alugaaize.onrender.com/usuarios", {
         nome: name,
         email,
         cpf: cpfNumeros,
